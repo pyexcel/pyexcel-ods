@@ -66,8 +66,9 @@ class ODSSheet(ISheet):
         value_token = service.VALUE_TOKEN.get(cell_type, "value")
         ret = None
         if cell_type == "string":
-            text_content = self.__read_text_cell(cell)
-            ret = text_content
+            ret = cell.getAttrNS(OFFICENS, "string-value")
+            if ret is None:
+                ret = self.__read_text_cell(cell)
         elif cell_type == "currency":
             value = cell.getAttrNS(OFFICENS, value_token)
             currency = cell.getAttrNS(OFFICENS, cell_type)
