@@ -90,13 +90,13 @@ class ODSSheet(ISheet):
 
     def __read_text_cell(self, cell):
         text_content = []
-        paragraphs = cell.getElementsByType(P)
-        # for each text node
-        for paragraph in paragraphs:
-            name_space, tag = paragraph.parentNode.qname
-            if tag != str("annotation"):
-                data = extractText(paragraph)
-                text_content.append(data)
+        annotation = (OFFICENS, "annotation")
+        for paragraph in cell.getElementsByType(P):
+            parent = paragraph.parentNode
+            while parent is not cell and parent.qname != annotation:
+                parent = parent.parentNode
+            if parent is cell:
+                text_content.append(extractText(paragraph))
         return "\n".join(text_content)
 
 
