@@ -1,11 +1,16 @@
 #!/usr/bin/python
 # -*- encoding: utf-8 -*-
 import os
+from io import BytesIO
 
 import psutil
 import pytest
 import pyexcel as pe
+from odf.text import P, List, ListItem
+from odf.table import Table, TableRow, TableCell
+from odf.office import Annotation
 from pyexcel_ods import get_data, save_data
+from odf.opendocument import OpenDocumentSpreadsheet
 from pyexcel_io.exceptions import IntegerAccuracyLossError
 
 IN_TRAVIS = "TRAVIS" in os.environ
@@ -132,6 +137,30 @@ def test_issue_24():
     test_file = get_fixtures("comment-in-cell.ods")
     data = get_data(test_file)
     assert data["Sheet1"] == [["test"]]
+
+
+def test_list_inside_cell_annotation():
+    document = OpenDocumentSpreadsheet()
+    sheet = Table(name="Sheet1")
+    row = TableRow()
+    cell = TableCell(valuetype="string")
+    document.spreadsheet.addElement(sheet)
+    sheet.addElement(row)
+    row.addElement(cell)
+    cell.addElement(P(text="first"))
+    note = Annotation()
+    cell.addElement(note)
+    items = List()
+    note.addElement(items)
+    item = ListItem()
+    items.addElement(item)
+    item.addElement(P(text="comment only"))
+    cell.addElement(P(text="last"))
+
+    stream = BytesIO()
+    document.write(stream)
+    stream.seek(0)
+    assert get_data(stream)["Sheet1"] == [["first\nlast"]]
 
 
 def test_issue_27():

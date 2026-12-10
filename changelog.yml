@@ -2,6 +2,11 @@ name: pyexcel-ods
 organisation: pyexcel
 releases:
 - changes:
+  - action: fixed
+    details:
+    - Keep list paragraphs in ODS cell comments out of cell values.
+  date: unreleased
+- changes:
   - action: added
     details:
     - 'new style reader and writer plugins. works with pyexcel-io v0.6.2'
