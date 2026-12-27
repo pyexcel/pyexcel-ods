@@ -5,7 +5,8 @@ releases:
   - action: fixed
     details:
     - 'Keep covered cells as empty columns when reading merged cells.'
-  date: unreleased
+    - '`#31`, display date cells as dates instead of serial numbers'
+  date: tbd
   version: 0.6.1
 - changes:
   - action: added
