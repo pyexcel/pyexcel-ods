@@ -1,5 +1,3 @@
-nose
-mock;python_version<"3"
 codecov
 coverage
 flake8
@@ -12,3 +10,5 @@ moban_jinja2_github
 pyexcel
 psutil
 pyexcel-xls
+pytest
+pytest-cov
