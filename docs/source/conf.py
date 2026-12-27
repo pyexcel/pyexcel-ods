@@ -22,12 +22,12 @@ DESCRIPTION = (
 # -- Project information -----------------------------------------------------
 
 project = 'pyexcel-ods'
-copyright = '2015-2020 Onni Software Ltd.'
+copyright = '2015-2026 Onni Software Ltd.'
 author = 'C.W.'
 # The short X.Y version
-version = '0.6.0'
+version = '0.6.1'
 # The full version, including alpha/beta/rc tags
-release = '0.6.0'
+release = '0.6.1'
 
 # -- General configuration ---------------------------------------------------
 

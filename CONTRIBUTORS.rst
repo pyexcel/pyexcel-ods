@@ -1,6 +1,6 @@
 
 
-5 contributors
+6 contributors
 ================================================================================
 
 In alphabetical order:
@@ -10,3 +10,4 @@ In alphabetical order:
 * `John Vandenberg <https://github.com/jayvdb>`_
 * `Mateusz Konieczny <https://github.com/matkoniecz>`_
 * `Mrunmayee Daware <https://github.com/Mrun25>`_
+* `Nash Aschenbath <https://github.com/Aschenbath>`_
