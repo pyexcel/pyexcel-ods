@@ -28,6 +28,10 @@ class ODSSheetWriter(ISheetWriter):
     def write_cell(self, row, cell):
         """write a native cell"""
         cell_to_be_written = TableCell()
+        if cell is None:
+            row.addElement(cell_to_be_written)
+            return
+
         cell_type = type(cell)
         cell_odf_type = converter.ODS_WRITE_FORMAT_COVERSION.get(
             cell_type, "string"
