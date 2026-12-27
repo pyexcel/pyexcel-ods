@@ -6,6 +6,7 @@ Change log
 
 **fixed**
 
+#. Keep covered cells as empty columns when reading merged cells.
 #. `#31 <https://github.com/pyexcel/pyexcel-ods/issues/31>`_, display date cells
    as dates instead of serial numbers
 
