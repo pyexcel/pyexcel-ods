@@ -30,7 +30,8 @@ def test_writing_multiline_ods():
 def test_writing_line_endings(separator):
     lines = ["", "one", "", "two", ""]
     stream = BytesIO()
-    save_data(stream, {"Sheet1": [[separator.join(lines)]]})
+    data = {"Sheet1": [[separator.join(lines)]]}
+    save_data(stream, data, library="pyexcel-ods")
 
     with ZipFile(stream) as archive:
         root = ElementTree.fromstring(archive.read("content.xml"))
@@ -38,4 +39,5 @@ def test_writing_line_endings(separator):
     assert [p.text or "" for p in paragraphs] == lines
 
     stream.seek(0)
-    assert get_data(stream)["Sheet1"] == [["\n".join(lines)]]
+    sheet = get_data(stream, library="pyexcel-ods")["Sheet1"]
+    assert sheet == [["\n".join(lines)]]
