@@ -4,6 +4,12 @@ releases:
 - changes:
   - action: fixed
     details:
+    - 'Write CRLF and CR line breaks as single paragraph breaks in ODS cells.'
+  date: unreleased
+  version: 0.6.2
+- changes:
+  - action: fixed
+    details:
     - 'Keep covered cells as empty columns when reading merged cells.'
     - '`#31`, display date cells as dates instead of serial numbers'
   date: 27.12.2026

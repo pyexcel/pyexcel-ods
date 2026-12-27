@@ -1,6 +1,12 @@
 import os
+from io import BytesIO
+from zipfile import ZipFile
+from xml.etree import ElementTree
 
+import pytest
 import pyexcel
+from pyexcel_ods import get_data, save_data
+from odf.namespaces import TEXTNS
 
 
 def test_reading_multiline_ods():
@@ -18,3 +24,18 @@ def test_writing_multiline_ods():
     sheet = pyexcel.get_sheet(file_name=testfile)
     assert sheet[0, 0] == content
     os.unlink(testfile)
+
+
+@pytest.mark.parametrize("separator", ["\n", "\r\n", "\r"])
+def test_writing_line_endings(separator):
+    lines = ["", "one", "", "two", ""]
+    stream = BytesIO()
+    save_data(stream, {"Sheet1": [[separator.join(lines)]]})
+
+    with ZipFile(stream) as archive:
+        root = ElementTree.fromstring(archive.read("content.xml"))
+    paragraphs = root.iter("{%s}p" % TEXTNS)
+    assert [p.text or "" for p in paragraphs] == lines
+
+    stream.seek(0)
+    assert get_data(stream)["Sheet1"] == [["\n".join(lines)]]

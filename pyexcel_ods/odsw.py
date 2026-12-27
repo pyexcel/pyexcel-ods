@@ -78,7 +78,8 @@ class ODSSheetWriter(ISheetWriter):
             cell_to_be_written.setAttrNS(OFFICENS, cell_odf_value_token, cell)
             cell_to_be_written.addElement(P(text=cell))
         else:
-            lines = cell.split("\n")
+            # A CR left in a paragraph becomes an extra LF on XML import.
+            lines = cell.replace("\r\n", "\n").replace("\r", "\n").split("\n")
             for line in lines:
                 cell_to_be_written.addElement(P(text=line))
         row.addElement(cell_to_be_written)
