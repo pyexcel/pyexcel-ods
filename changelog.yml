@@ -10,6 +10,7 @@ releases:
 - changes:
   - action: fixed
     details:
+    - 'Read repeated rows without losing values or shifting row selections.'
     - 'Keep covered cells as empty columns when reading merged cells.'
     - '`#31`, display date cells as dates instead of serial numbers'
   date: 27.12.2026
