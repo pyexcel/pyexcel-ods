@@ -8,16 +8,32 @@
     :license: New BSD License, see LICENSE for more details
 """
 
+import re
 import datetime
 
 import pyexcel_io.service as converter
-from odf.text import P
+from odf.text import P, S, Tab
 from odf.style import Style
 from odf.table import Table, TableRow, TableCell
 from odf.number import Day, Text, Year, Month, DateStyle
 from odf.namespaces import OFFICENS
 from odf.opendocument import OpenDocumentSpreadsheet
 from pyexcel_io.plugin_api import IWriter, ISheetWriter
+
+# Only encode whitespace which an ODF consumer would otherwise collapse.
+_SIGNIFICANT_WHITESPACE = re.compile(r"(\t|^ +| +$| {2,})")
+
+
+def _text_paragraph(line):
+    paragraph = P()
+    for part in _SIGNIFICANT_WHITESPACE.split(line):
+        if part == "\t":
+            paragraph.addElement(Tab())
+        elif part and not part.strip(" "):
+            paragraph.addElement(S(c=len(part)))
+        elif part:
+            paragraph.addText(part)
+    return paragraph
 
 
 class ODSSheetWriter(ISheetWriter):
@@ -81,7 +97,7 @@ class ODSSheetWriter(ISheetWriter):
             # A CR left in a paragraph becomes an extra LF on XML import.
             lines = cell.replace("\r\n", "\n").replace("\r", "\n").split("\n")
             for line in lines:
-                cell_to_be_written.addElement(P(text=line))
+                cell_to_be_written.addElement(_text_paragraph(line))
         row.addElement(cell_to_be_written)
 
     def write_row(self, array):

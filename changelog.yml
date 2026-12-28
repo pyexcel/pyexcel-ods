@@ -2,11 +2,14 @@ name: pyexcel-ods
 organisation: pyexcel
 releases:
 - changes:
+  - action: updated
+    details:
+    - Preserve tabs and significant spaces in exported text cells.
   - action: fixed
     details:
-    - 'Write CRLF and CR line breaks as single paragraph breaks in ODS cells.'
-  date: unreleased
-  version: 0.6.2
+    - Write CRLF and CR line breaks as single paragraph breaks in ODS cells.
+  date: tbd
+  version: unreleased
 - changes:
   - action: fixed
     details:

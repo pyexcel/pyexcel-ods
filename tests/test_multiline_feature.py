@@ -41,3 +41,13 @@ def test_writing_line_endings(separator):
     stream.seek(0)
     sheet = get_data(stream, library="pyexcel-ods")["Sheet1"]
     assert sheet == [["\n".join(lines)]]
+
+
+def test_mixed_line_endings_with_significant_whitespace():
+    stream = BytesIO()
+    value = "  Head\tA  \r\n\r\n  Body  B\r\tEnd\n"
+    save_data(stream, {"Sheet1": [[value]]}, library="pyexcel-ods")
+
+    stream.seek(0)
+    sheet = get_data(stream, library="pyexcel-ods")["Sheet1"]
+    assert sheet == [["  Head\tA  \n\n  Body  B\n\tEnd\n"]]
