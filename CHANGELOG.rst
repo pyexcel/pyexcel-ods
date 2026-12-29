@@ -1,15 +1,13 @@
 Change log
 ================================================================================
 
-unreleased - tbd
+0.6.2 - tbd
 --------------------------------------------------------------------------------
 
 **updated**
 
 #. Preserve tabs and significant spaces in exported text cells.
-
-**fixed**
-
+#. Write CRLF and CR line breaks as single paragraph breaks in ODS cells.
 #. Write duration cells using the standard ODS time value type.
 
 0.6.1 - 27.12.2026
