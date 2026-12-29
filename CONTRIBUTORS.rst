@@ -1,6 +1,6 @@
 
 
-8 contributors
+9 contributors
 ================================================================================
 
 In alphabetical order:
@@ -13,3 +13,4 @@ In alphabetical order:
 * `Mrunmayee Daware <https://github.com/Mrun25>`_
 * `Nash Aschenbath <https://github.com/Aschenbath>`_
 * `Orxan Mammadov <https://github.com/orxanmammadov>`_
+* `Superbaaaber <https://github.com/Superbaaaaber>`_
