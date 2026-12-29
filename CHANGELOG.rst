@@ -8,6 +8,10 @@ unreleased - tbd
 
 #. Preserve tabs and significant spaces in exported text cells.
 
+**fixed**
+
+#. Write duration cells using the standard ODS time value type.
+
 0.6.1 - 27.12.2026
 --------------------------------------------------------------------------------
 
