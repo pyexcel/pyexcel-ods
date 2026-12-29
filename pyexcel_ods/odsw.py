@@ -49,6 +49,10 @@ class ODSSheetWriter(ISheetWriter):
     def write_cell(self, row, cell):
         """write a native cell"""
         cell_to_be_written = TableCell()
+        if cell is None:
+            row.addElement(cell_to_be_written)
+            return
+
         if type(cell) is datetime.date:
             if self._date_style is None:
                 styles = self._native_book.automaticstyles.getElementsByType(
