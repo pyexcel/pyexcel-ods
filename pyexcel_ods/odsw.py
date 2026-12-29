@@ -81,15 +81,18 @@ class ODSSheetWriter(ISheetWriter):
         cell_odf_type = converter.ODS_WRITE_FORMAT_COVERSION.get(
             cell_type, "string"
         )
-        cell_to_be_written.setAttrNS(OFFICENS, "value-type", cell_odf_type)
-        cell_odf_value_token = converter.VALUE_TOKEN.get(
-            cell_odf_type, "value"
-        )
         converter_func = converter.ODS_VALUE_CONVERTERS.get(
             cell_odf_type, None
         )
         if converter_func:
             cell = converter_func(cell)
+        if cell_odf_type == "timedelta":
+            # ODF uses the time value type for durations as well.
+            cell_odf_type = "time"
+        cell_to_be_written.setAttrNS(OFFICENS, "value-type", cell_odf_type)
+        cell_odf_value_token = converter.VALUE_TOKEN.get(
+            cell_odf_type, "value"
+        )
         if cell_odf_type != "string":
             cell_to_be_written.setAttrNS(OFFICENS, cell_odf_value_token, cell)
             cell_to_be_written.addElement(P(text=cell))

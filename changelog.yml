@@ -5,6 +5,9 @@ releases:
   - action: updated
     details:
     - Preserve tabs and significant spaces in exported text cells.
+  - action: fixed
+    details:
+    - Write duration cells using the standard ODS time value type.
   date: tbd
   version: unreleased
 - changes:
