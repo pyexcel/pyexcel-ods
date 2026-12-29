@@ -17,6 +17,7 @@ unreleased - tbd
 
 **fixed**
 
+#. Write None as a blank ODS cell without shifting later columns.
 #. Keep covered cells as empty columns when reading merged cells.
 #. `#31 <https://github.com/pyexcel/pyexcel-ods/issues/31>`_, display date cells
    as dates instead of serial numbers
