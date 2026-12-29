@@ -6,6 +6,15 @@ from pyexcel_ods.odsw import ODSWriter as Writer
 
 
 class TestNativeODSWriter:
+    def test_blank_cells_keep_their_column_positions(self):
+        self.testfile = "blank_cells.ods"
+        writer = Writer(self.testfile, "ods")
+        writer.write({"Data": [[None, 0, None, "end"]]})
+        writer.close()
+
+        content = get_data(self.testfile, library="pyexcel-ods")
+        assert content["Data"] == [["", 0, "", "end"]]
+
     def test_write_book(self):
         self.content = {
             "Sheet1": [[1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 3]],

@@ -83,3 +83,18 @@ def test_date_styles_reused_by_interleaved_sheet_writers():
     second.close()
     assert len(book.automaticstyles.getElementsByType(DateStyle)) == 1
     assert len(book.automaticstyles.getElementsByType(Style)) == 1
+
+
+def test_duration_has_standard_odf_value_type():
+    duration = datetime.timedelta(hours=27, minutes=17, seconds=54)
+    data = {"Durations": [[duration]]}
+    output = BytesIO()
+    save_data(output, data)
+    output.seek(0)
+    with ZipFile(output) as archive:
+        root = ElementTree.fromstring(archive.read("content.xml"))
+    cell = root.find(".//" + tag(TABLENS, "table-cell"))
+    assert cell.get(tag(OFFICENS, "value-type")) == "time"
+    assert cell.get(tag(OFFICENS, "time-value")) == "PT27H17M54S"
+    output.seek(0)
+    assert get_data(output) == data

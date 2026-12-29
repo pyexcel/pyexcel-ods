@@ -1,11 +1,21 @@
 Change log
 ================================================================================
 
+0.6.2 - 29.12.2026
+--------------------------------------------------------------------------------
+
+**updated**
+
+#. Preserve tabs and significant spaces in exported text cells.
+#. Write CRLF and CR line breaks as single paragraph breaks in ODS cells.
+#. Write duration cells using the standard ODS time value type.
+
 0.6.1 - 27.12.2026
 --------------------------------------------------------------------------------
 
 **fixed**
 
+#. Write None as a blank ODS cell without shifting later columns.
 #. Keep covered cells as empty columns when reading merged cells.
 #. `#31 <https://github.com/pyexcel/pyexcel-ods/issues/31>`_, display date cells
    as dates instead of serial numbers
