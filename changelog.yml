@@ -4,6 +4,12 @@ releases:
 - changes:
   - action: updated
     details:
+    - Write a date with a time as an ODS date, so it is read back as a datetime and not as text.
+  date: tbd
+  version: unreleased
+- changes:
+  - action: updated
+    details:
     - Preserve tabs and significant spaces in exported text cells.
     - Write CRLF and CR line breaks as single paragraph breaks in ODS cells.
     - Write duration cells using the standard ODS time value type.
