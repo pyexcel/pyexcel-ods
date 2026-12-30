@@ -98,3 +98,41 @@ def test_duration_has_standard_odf_value_type():
     assert cell.get(tag(OFFICENS, "time-value")) == "PT27H17M54S"
     output.seek(0)
     assert get_data(output) == data
+
+
+@pytest.mark.parametrize(
+    "value, date_value",
+    [
+        (datetime.datetime(2026, 10, 27, 14, 5, 9), "2026-10-27T14:05:09"),
+        (datetime.datetime(2026, 10, 27), "2026-10-27T00:00:00"),
+        (
+            datetime.datetime(2026, 10, 27, 14, 5, 9, 250000),
+            "2026-10-27T14:05:09.250000",
+        ),
+    ],
+)
+def test_datetime_is_written_as_date(value, date_value):
+    data = {"Receipts": [[value, datetime.date(2026, 10, 27)], [value]]}
+    output = BytesIO()
+    save_data(output, data)
+    output.seek(0)
+    with ZipFile(output) as archive:
+        root = ElementTree.fromstring(archive.read("content.xml"))
+    cell = root.find(".//" + tag(TABLENS, "table-cell"))
+    assert cell.get(tag(OFFICENS, "value-type")) == "date"
+    assert cell.get(tag(OFFICENS, "date-value")) == date_value
+    assert cell.get(tag(TABLENS, "style-name")) == "pyexcel-datetime"
+    assert len(root.findall(".//" + tag(NUMBERNS, "date-style"))) == 2
+    assert len(root.findall(".//" + tag(NUMBERNS, "hours"))) == 1
+    output.seek(0)
+    assert get_data(output) == data
+
+
+def test_datetime_timezone_is_dropped():
+    value = datetime.datetime(
+        2026, 10, 27, 14, 5, 9, tzinfo=datetime.timezone.utc
+    )
+    output = BytesIO()
+    save_data(output, {"Receipts": [[value]]})
+    output.seek(0)
+    assert get_data(output) == {"Receipts": [[value.replace(tzinfo=None)]]}
