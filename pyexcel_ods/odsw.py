@@ -12,10 +12,10 @@ import re
 import datetime
 
 import pyexcel_io.service as converter
+from odf import number
 from odf.text import P, S, Tab
 from odf.style import Style
 from odf.table import Table, TableRow, TableCell
-from odf.number import Day, Text, Year, Month, DateStyle
 from odf.namespaces import OFFICENS
 from odf.opendocument import OpenDocumentSpreadsheet
 from pyexcel_io.plugin_api import IWriter, ISheetWriter
@@ -44,7 +44,42 @@ class ODSSheetWriter(ISheetWriter):
     def __init__(self, ods_book, sheet_name):
         self._native_book = ods_book
         self._native_sheet = Table(name=sheet_name)
-        self._date_style = None
+        self._date_styles = {}
+
+    def _get_date_style(self, name, with_time=False):
+        """find or create the display style of date cells in this book"""
+        if name not in self._date_styles:
+            styles = self._native_book.automaticstyles.getElementsByType(Style)
+            self._date_styles[name] = next(
+                (
+                    style
+                    for style in styles
+                    if style.getAttribute("name") == name
+                ),
+                None,
+            ) or self._add_date_style(name, with_time)
+        return self._date_styles[name]
+
+    def _add_date_style(self, name, with_time):
+        date_format = number.DateStyle(name=name + "-format")
+        date_format.addElement(number.Year(style="long"))
+        date_format.addElement(number.Text(text="-"))
+        date_format.addElement(number.Month(style="long"))
+        date_format.addElement(number.Text(text="-"))
+        date_format.addElement(number.Day(style="long"))
+        if with_time:
+            date_format.addElement(number.Text(text=" "))
+            date_format.addElement(number.Hours(style="long"))
+            date_format.addElement(number.Text(text=":"))
+            date_format.addElement(number.Minutes(style="long"))
+            date_format.addElement(number.Text(text=":"))
+            date_format.addElement(number.Seconds(style="long"))
+        self._native_book.automaticstyles.addElement(date_format)
+        style = Style(
+            name=name, family="table-cell", datastylename=date_format
+        )
+        self._native_book.automaticstyles.addElement(style)
+        return style
 
     def write_cell(self, row, cell):
         """write a native cell"""
@@ -54,33 +89,9 @@ class ODSSheetWriter(ISheetWriter):
             return
 
         if type(cell) is datetime.date:
-            if self._date_style is None:
-                styles = self._native_book.automaticstyles.getElementsByType(
-                    Style
-                )
-                self._date_style = next(
-                    (
-                        style
-                        for style in styles
-                        if style.getAttribute("name") == "pyexcel-date"
-                    ),
-                    None,
-                )
-            if self._date_style is None:
-                date_format = DateStyle(name="pyexcel-date-format")
-                date_format.addElement(Year(style="long"))
-                date_format.addElement(Text(text="-"))
-                date_format.addElement(Month(style="long"))
-                date_format.addElement(Text(text="-"))
-                date_format.addElement(Day(style="long"))
-                self._native_book.automaticstyles.addElement(date_format)
-                self._date_style = Style(
-                    name="pyexcel-date",
-                    family="table-cell",
-                    datastylename=date_format,
-                )
-                self._native_book.automaticstyles.addElement(self._date_style)
-            cell_to_be_written.setAttribute("stylename", self._date_style)
+            cell_to_be_written.setAttribute(
+                "stylename", self._get_date_style("pyexcel-date")
+            )
         cell_type = type(cell)
         cell_odf_type = converter.ODS_WRITE_FORMAT_COVERSION.get(
             cell_type, "string"
@@ -90,6 +101,14 @@ class ODSSheetWriter(ISheetWriter):
         )
         if converter_func:
             cell = converter_func(cell)
+        if cell_odf_type == "datetime":
+            # ODF uses the date value type for a date with a time as well.
+            cell_odf_type = "date"
+            cell_to_be_written.setAttribute(
+                "stylename",
+                self._get_date_style("pyexcel-datetime", with_time=True),
+            )
+            cell = cell.replace(tzinfo=None).isoformat()
         if cell_odf_type == "timedelta":
             # ODF uses the time value type for durations as well.
             cell_odf_type = "time"
