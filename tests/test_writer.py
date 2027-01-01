@@ -52,3 +52,34 @@ class TestodsHatWriter(PyexcelHatWriterBase):
     def teardown_method(self):
         if os.path.exists(self.testfile):
             os.unlink(self.testfile)
+
+
+def test_blank_runs_are_written_once_per_row():
+    from io import BytesIO
+
+    from odf.table import TableRow, TableCell
+    from odf.opendocument import load
+
+    stream = BytesIO()
+    writer = Writer(stream, "ods")
+    sheet = writer.create_sheet("Data")
+    sheet.write_row(iter([None, None, 0, None, "end", None, None, None]))
+    sheet.write_row([None, None])
+    sheet.write_row(["next"])
+    sheet.close()
+    writer.close()
+
+    stream.seek(0)
+    rows = load(stream).spreadsheet.getElementsByType(TableRow)
+    repeats = [
+        [
+            cell.getAttribute("numbercolumnsrepeated")
+            for cell in row.getElementsByType(TableCell)
+        ]
+        for row in rows
+    ]
+    assert repeats == [["2", None, None, None, "3"], ["2"], [None]]
+
+    stream.seek(0)
+    data = get_data(stream, file_type="ods", library="pyexcel-ods")
+    assert data["Data"][0][:5] == ["", "", 0, "", "end"]

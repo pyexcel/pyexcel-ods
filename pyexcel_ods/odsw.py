@@ -132,8 +132,23 @@ class ODSSheetWriter(ISheetWriter):
         """
         row = TableRow()
         self._native_sheet.addElement(row)
+        blanks = 0
         for cell in array:
+            if cell is None:
+                blanks += 1
+                continue
+            if blanks:
+                self._write_blanks(row, blanks)
+                blanks = 0
             self.write_cell(row, cell)
+        if blanks:
+            self._write_blanks(row, blanks)
+
+    def _write_blanks(self, row, count):
+        if count == 1:
+            self.write_cell(row, None)
+        else:
+            row.addElement(TableCell(numbercolumnsrepeated=count))
 
     def close(self):
         """
