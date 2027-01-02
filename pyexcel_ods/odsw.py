@@ -10,6 +10,7 @@
 
 import re
 import datetime
+from decimal import Decimal
 
 import pyexcel_io.service as converter
 from odf import number
@@ -92,7 +93,8 @@ class ODSSheetWriter(ISheetWriter):
             cell_to_be_written.setAttribute(
                 "stylename", self._get_date_style("pyexcel-date")
             )
-        cell_type = type(cell)
+        # Use the numeric converter but let odfpy serialize the decimal itself.
+        cell_type = float if isinstance(cell, Decimal) else type(cell)
         cell_odf_type = converter.ODS_WRITE_FORMAT_COVERSION.get(
             cell_type, "string"
         )

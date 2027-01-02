@@ -5,6 +5,7 @@ releases:
   - action: updated
     details:
     - Write a date with a time as an ODS date, so it is read back as a datetime and not as text.
+    - Export Decimal amounts as numeric cells with the same size limit as other numbers.
   date: tbd
   version: unreleased
 - changes:

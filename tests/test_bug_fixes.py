@@ -1,6 +1,8 @@
 #!/usr/bin/python
 # -*- encoding: utf-8 -*-
 import os
+from io import BytesIO
+from decimal import Decimal
 
 import psutil
 import pytest
@@ -148,6 +150,20 @@ def test_issue_30():
     sheet2 = pe.get_sheet(file_name=test_file)
     assert sheet[0, 0] == sheet2[0, 0]
     os.unlink(test_file)
+
+
+def test_decimal_amounts_are_numeric():
+    stream = BytesIO()
+    rows = [["price", Decimal("12.50")], ["refund", Decimal("-0.25")]]
+    save_data(stream, {"Sales": rows})
+
+    data = get_data(BytesIO(stream.getvalue()))
+    assert data["Sales"] == [["price", 12.5], ["refund", -0.25]]
+
+
+def test_decimal_amounts_respect_the_precision_limit():
+    with pytest.raises(IntegerAccuracyLossError):
+        save_data(BytesIO(), {"Sales": [[Decimal("1000000000000000")]]})
 
 
 def test_issue_30_precision_loss():
