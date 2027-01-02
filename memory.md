@@ -3,6 +3,7 @@
 Read alongside [AGENT.md](AGENT.md). This package provides an ODS reader and writer for pyexcel-io using `odfpy`. It can also be used through pyexcel or directly through `pyexcel_ods.get_data()` and `save_data()`.
 
 ## Registration and data flow
+- The writer passes `Decimal` values through the numeric range check and writes them as ODF float cells without converting them to Python floats first. The reader still uses the existing numeric conversions.
 - `pyexcel_ods/__init__.py` registers binary `ods` plugins using `IOPluginInfoChainV2`: `odsr.ODSBook` reads file and memory locations, `odsr.ODSBookInContent` reads raw content, and `odsw.ODSWriter` writes file and memory locations. An older `IOPluginInfoChain` is also instantiated, but no legacy handlers are added here.
 - The standalone helpers delegate to `pyexcel_io.io.get_data` and `store_data`; when given a stream without an explicit file type, they default to `ods`. When multiple ODS plugins are installed, integration tests can select this one with `library="pyexcel-ods"` for reading or the corresponding destination library option for writing.
 - `odsr.py`: `ODSBook` loads the document with `odf.opendocument.load` and exposes named tables through `NamedContent`; `ODSBookInContent` wraps bytes in `BytesIO`. `ODSSheet` iterates rows and expands repeated columns, converts typed values with `pyexcel_io.service`, optionally converts integral floats to integers, joins text paragraphs with newlines, and excludes annotation paragraphs. Preserve the third-party Apache license notice when editing this module.
